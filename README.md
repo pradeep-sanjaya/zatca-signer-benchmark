@@ -97,3 +97,18 @@ check tags 1–6 against the signed XML, including recomputing the invoice hash.
 To prove our encoder rebuilds a scanned payload byte for byte:
 `ZATCA_QR_SAMPLE=payload.txt go test -run TestQRMatchesRealDeviceSample ./internal/zatca` (in `go/`).
 Real receipts contain personal data, so keep them in `sample/`, which is git-ignored.
+
+## Containers
+
+Each service has a multi-stage `Dockerfile` with an Alpine runtime image (`alpine:3.25` for Go,
+`eclipse-temurin:21-jre-alpine`, `node:24-alpine`). The images run as a non-root user; mount the keys at `/keys`:
+
+```bash
+podman build -t zatca-signer-go:1.0.0 go        # also: springboot, nodejs
+podman run --rm --network host -v ./keys/dev:/keys:ro --userns=keep-id --user "$(id -u):$(id -g)" \
+  -e PORT=8080 -e ZATCA_PG_URL=postgres://zatca:zatca@localhost:55432/zatca zatca-signer-go:1.0.0
+```
+
+`--userns=keep-id` is needed only because the dev key file is mode 600 and owned by you. Spring Boot reads
+`ZATCA_DB_URL`/`ZATCA_DB_USER`/`ZATCA_DB_PASSWORD` instead of `ZATCA_PG_URL`. `bench/container_benchmark.py`
+compares CPU and memory under equal container limits: see `bench/RESULTS.md`.

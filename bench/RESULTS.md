@@ -108,3 +108,46 @@ Pool of 8 devices, 5-line invoice, 20 s measured (a separate run on the same day
   roughly halves the lock hold time, which directly raises throughput per device.
 * Give each EGS unit to a single instance (sharding) and keep its chain head in memory. The lock read
   then disappears entirely. This only pays off if the scaling is designed around it.
+
+## Containers: CPU and memory (Alpine images, 4 CPU / 1 GB limit each)
+
+`python3 bench/container_benchmark.py` runs each image alone with `--cpus=4 --memory=1g`, with Postgres 16 on
+the same host. CPU and memory are read from the container's cgroup: CPU is `cpu.stat` usage, memory is the
+working set (`memory.current` minus inactive file cache, as `docker stats` reports it). Each load test runs
+for 20 s after a 10 s warm-up, using `invoice-mixed-vat.json`. Node runs 4 cluster workers, one per CPU.
+Raw data: `results/containers-20261218-203214.json`.
+
+| impl | scenario | req/s | p95 ms | CPU cores | % of limit | CPU ms / request | mem avg MB | mem peak MB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| springboot | idle | – | – | 0.00 | 0% | – | 162 | 162 |
+| springboot | 1 client, 1 device | 216 | 7.1 | 0.70 | 18% | 3.26 | 190 | 197 |
+| springboot | 16 clients, auto pool of 8 | 2414 | 11.7 | 3.02 | 75% | 1.25 | 218 | 239 |
+| springboot | 64 clients, auto pool of 8 | 1584 | 64.4 | 2.36 | 59% | 1.49 | 243 | 245 |
+| go | idle | – | – | 0.00 | 0% | – | 16 | 16 |
+| go | 1 client, 1 device | 206 | 6.9 | 0.24 | 6% | 1.15 | 13 | 21 |
+| go | 16 clients, auto pool of 8 | 2051 | 12.4 | 1.78 | 44% | 0.87 | 17 | 19 |
+| go | 64 clients, auto pool of 8 | 1957 | 42.4 | 1.77 | 44% | 0.91 | 21 | 22 |
+| nodejs | idle | – | – | 0.04 | 1% | – | 178 | 198 |
+| nodejs | 1 client, 1 device | 125 | 10.5 | 0.49 | 12% | 3.93 | 230 | 235 |
+| nodejs | 16 clients, auto pool of 8 | 1140 | 24.9 | 3.68 | 92% | 3.23 | 326 | 328 |
+| nodejs | 64 clients, auto pool of 8 | 1107 | 83.5 | 3.48 | 87% | 3.16 | 340 | 344 |
+
+| impl | image | runtime base | image MB | start to healthy |
+|---|---|---|---:|---:|
+| springboot | `zatca-signer-springboot:1.0.0` | eclipse-temurin:21-jre-alpine | 291 | 4.7 s |
+| go | `zatca-signer-go:1.0.0` | alpine:3.25 | 32 | 0.3 s |
+| nodejs | `zatca-signer-nodejs:1.0.0` | node:24-alpine | 178 | 3.1 s |
+
+Findings:
+- **Memory:** Go uses about 20 MB under load, against about 240 MB for Spring Boot and about 340 MB for Node
+  (4 V8 processes). That is 12–17× less.
+- **CPU per request:** Go 0.9 ms, Spring Boot 1.25–1.5 ms (after JIT warm-up), Node 3.2 ms. At the same
+  request rate, Node needs about 3.5× Go's CPU.
+- **Throughput** is close between Spring Boot and Go at 16 clients. Go uses only 44% of its CPU limit there,
+  so the limit is the database and the 8 per-device chain locks, not the signer. More devices in the pool
+  raise the ceiling. Spring Boot drops at 64 clients (Hikari pool of 20 plus lock waits); Go holds steady.
+- **Latency:** every implementation stays far below the 100 ms target at p95, even at 64 concurrent clients.
+- **Startup and size:** Go starts in 0.3 s from a 32 MB image, which suits fast autoscaling. The JVM's 4.7 s
+  start can be cut with CDS/AOT cache, or GraalVM native image, if that matters.
+- **Caveat:** Postgres shares the host's CPUs with the service under test, so the absolute numbers are
+  lower than on separate machines. The relative comparison holds.
