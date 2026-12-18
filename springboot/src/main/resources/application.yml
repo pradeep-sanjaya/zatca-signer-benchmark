@@ -1,0 +1,37 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: zatca-signing-service
+  datasource:
+    # Dev default: embedded H2 file. Production / benchmark: set ZATCA_DB_URL to a PostgreSQL URL.
+    url: ${ZATCA_DB_URL:jdbc:h2:file:./data/zatca;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=10000}
+    username: ${ZATCA_DB_USER:sa}
+    password: ${ZATCA_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${ZATCA_DB_POOL:20}
+  sql:
+    init:
+      mode: always
+
+zatca:
+  zone-id: Asia/Riyadh
+  fixed-signing-time: ${ZATCA_FIXED_SIGNING_TIME:}
+  # EGS units sharing the default certificate/key (comma-separated in ZATCA_DEVICE_IDS).
+  # Production: give each EGS unit its own CSID under zatca.devices.<id>.certificate / private-key.
+  device-ids: ${ZATCA_DEVICE_IDS:egs-1}
+  # Devices used when a request has no deviceId; empty = all configured devices.
+  auto-pool: ${ZATCA_AUTO_POOL:}
+  certificate: ${ZATCA_DEVICE_CERT:file:../keys/dev/cert.pem}
+  private-key: ${ZATCA_DEVICE_KEY:file:../keys/dev/private-key.pem}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+
+logging:
+  level:
+    root: INFO

@@ -1,0 +1,24 @@
+{
+  "name": "zatca-signer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ZATCA simplified-invoice signing service (spec/API.md) - Node.js implementation",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.5.1",
+    "@noble/hashes": "^2.5.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:zatca-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=10000;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+zatca:
+  fixed-signing-time: ""
+  device-ids: egs-1,egs-2,egs-3,egs-4

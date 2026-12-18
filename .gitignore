@@ -1,0 +1,12 @@
+springboot/target/
+springboot/data/
+go/bin/
+nodejs/node_modules/
+rust/target/
+bench/.pids/
+bench/.logs/
+bench/loadtest/loadtest
+__pycache__/
+
+# real receipts contain patient personal data: never commit
+sample/

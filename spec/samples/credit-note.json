@@ -1,0 +1,19 @@
+{
+  "deviceId": "egs-1",
+  "uuid": "a0b1c2d3-e4f5-4061-8273-94a5b6c7d8e9",
+  "invoiceNumber": "SCN00001",
+  "documentType": "CREDIT_NOTE",
+  "issueDate": "2026-12-19",
+  "issueTime": "11:00:00",
+  "billingReference": { "invoiceNumber": "SME00010" },
+  "noteReason": "Returned item",
+  "seller": {
+    "name": "شركة المثال للتجارة",
+    "vatNumber": "399999999900003",
+    "identification": { "scheme": "CRN", "value": "1010010000" },
+    "address": { "street": "King Fahd Road", "buildingNumber": "1234", "district": "Al Olaya", "city": "Riyadh", "postalZone": "12345" }
+  },
+  "lines": [
+    { "name": "Item A", "quantity": "1", "unitPrice": "50.00", "vatCategory": "S", "vatRate": "15" }
+  ]
+}

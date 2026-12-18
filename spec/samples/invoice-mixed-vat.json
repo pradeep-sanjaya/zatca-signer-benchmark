@@ -1,0 +1,24 @@
+{
+  "deviceId": "egs-1",
+  "uuid": "7b1c2d3e-4f50-4a6b-8c9d-0e1f2a3b4c5d",
+  "invoiceNumber": "SME00011",
+  "issueDate": "2026-12-18",
+  "issueTime": "09:05:00",
+  "paymentMeansCode": "48",
+  "seller": {
+    "name": "Dev Trading <Co> & Sons \"KSA\"",
+    "vatNumber": "399999999900003",
+    "identification": { "scheme": "CRN", "value": "1010010000" },
+    "address": { "street": "Prince Sultan St\r\nGate 3", "buildingNumber": "4321", "district": "Al Rawdah", "city": "Jeddah", "postalZone": "23431" }
+  },
+  "buyer": { "name": "Ahmed & Co", "vatNumber": "300000000000003" },
+  "lines": [
+    { "name": "Coffee beans 1kg — حبوب القهوة", "quantity": "3.5", "unitPrice": "12.99", "vatCategory": "S", "vatRate": "15.00" },
+    { "name": "Bread", "quantity": "1", "unitPrice": "0.33", "vatCategory": "S", "vatRate": "15" },
+    { "name": "Medicine", "quantity": "2", "unitPrice": "40", "vatCategory": "Z", "vatRate": "0",
+      "exemptionReasonCode": "VATEX-SA-35", "exemptionReason": "Medicines and medical equipment" },
+    { "name": "Life insurance", "quantity": "1", "unitPrice": "200.00", "vatCategory": "E", "vatRate": "0",
+      "exemptionReasonCode": "VATEX-SA-29", "exemptionReason": "Financial services mentioned in Article 29 of the VAT Regulations" },
+    { "name": "Tea 🍵", "quantity": "0.125", "unitPrice": "8.00", "vatCategory": "S", "vatRate": "15" }
+  ]
+}
