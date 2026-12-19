@@ -5,13 +5,15 @@ page. You must accept ZATCA's terms there. The SDK is not part of this repositor
 
 On 2026-12-19 that page linked `zatca-envoice-sdk-203.zip` (CLI 3.0.8, May 2022, with the
 `20210819_ZATCA_E-invoice_Validation_Rules`), SHA-256 `1a7df6d91fd34968ad59a97087f637f56504fdf92c42050916b838be20fc5ae3`.
-It runs on JDK 17:
+Extract it into the repo root. `zatca-envoice-sdk-*/` is git-ignored: it holds ZATCA's binaries and a sample
+private key. Then run:
 
 ```bash
-cd zatca-envoice-sdk-203 && bash install.sh          # writes Configuration/config.json only
-cd Apps && SDK_CONFIG=$PWD/../Configuration/config.json java -jar cli-3.0.8-jar-with-dependencies.jar \
-  --globalVersion 3.0.8 -certpassword 123456789 -validate -invoice <signed.xml>       # or -generateHash
+tools/zatca-sdk.sh spec/golden/*.xml                  # SDK validation + SDK invoice hash vs ours, per file
+ZATCA_SDK_HOME=/path/to/sdk tools/zatca-sdk.sh x.xml  # SDK elsewhere; JAVA=/path/to/java to pick a JDK (17 and 21 tested)
 ```
+
+The script runs the SDK's `install.sh` once, in a subshell. That only writes `Configuration/config.json`.
 
 ## Results for the golden invoices (after adding `seller.address.additionalNumber`)
 
