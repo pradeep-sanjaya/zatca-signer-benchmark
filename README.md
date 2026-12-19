@@ -98,7 +98,41 @@ To prove our encoder rebuilds a scanned payload byte for byte:
 `ZATCA_QR_SAMPLE=payload.txt go test -run TestQRMatchesRealDeviceSample ./internal/zatca` (in `go/`).
 Real receipts contain personal data, so keep them in `sample/`, which is git-ignored.
 
+## Validating a signed invoice
+
+`python3 tools/verify_invoice.py invoice.xml` (or `jq -r .signedXml response.json | python3 tools/verify_invoice.py --base64 -`)
+recomputes everything offline from the XML alone: document type, amounts, invoice hash, signature,
+SignedProperties and certificate digests, the QR against the XML, and the chain fields. Options:
+- `--trust ca.pem` checks who issued the certificate.
+- `--previous prev.xml` checks the ICV/PIH link to the previous invoice.
+- `--xsd UBL-Invoice-2.1.xsd` validates against the UBL 2.1 schema.
+
+`python3 tools/qr_render.py '<qrCode>' -o qr.png` renders an API `qrCode` as a scannable PNG; add `--terminal`
+to draw it in the terminal.
+ZATCA's SDK (`fatoora -validate`) remains the final check, because it also runs the BR-KSA business rules.
+
 ## Containers
+
+### Docker Compose (Postgres + all three services)
+
+```bash
+docker compose up -d --build     # podman: podman compose up -d --build (needs `systemctl --user start podman.socket`)
+docker compose ps                # all four should become "healthy"
+docker compose down -v           # stop and delete the database volume
+```
+
+| service | URL | database |
+|---|---|---|
+| springboot | http://localhost:18081 | `zatca_springboot` |
+| go | http://localhost:18082 | `zatca_go` |
+| nodejs | http://localhost:18083 | `zatca_nodejs` |
+| postgres | `localhost:55433` (user/password `zatca`) | created by `compose/init-databases.sql` |
+
+The ports match `postman/environments`, so the Postman collection runs against the stack unchanged. Each service
+has its own database, so the ICV/PIH chains of the three implementations never mix. Devices `egs-1`..`egs-8`
+share the dev certificate in `keys/dev`, which is mounted read-only at `/keys`.
+
+### Single container
 
 Each service has a multi-stage `Dockerfile` with an Alpine runtime image (`alpine:3.25` for Go,
 `eclipse-temurin:21-jre-alpine`, `node:24-alpine`). The images run as a non-root user; mount the keys at `/keys`:

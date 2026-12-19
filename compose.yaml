@@ -1,0 +1,86 @@
+# ZATCA signing service: Postgres + the Spring Boot, Go and Node.js implementations of spec/API.md.
+#
+#   docker compose up -d --build        # or: podman compose up -d --build
+#   curl localhost:18082/healthz        # 18081 springboot, 18082 go, 18083 nodejs (match postman/environments)
+#   docker compose down -v              # stop and delete the database volume
+#
+# The keys in keys/dev are a DEV-ONLY self-signed CA and device certificate. In production, mount each
+# EGS unit's CSID certificate and private key from a secret store instead.
+name: zatca-signer
+
+x-signer: &signer
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  volumes:
+    - ./keys/dev:/keys:ro
+  security_opt:
+    - label=disable            # SELinux hosts (Fedora/RHEL): read the bind-mounted keys without relabelling them
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+    start_period: 10s
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zatca
+      POSTGRES_PASSWORD: zatca
+      POSTGRES_DB: zatca
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./compose/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    security_opt:
+      - label=disable
+    ports:
+      - "127.0.0.1:55433:5432"   # psql -h localhost -p 55433 -U zatca (55432 is used by the bench container)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zatca -d zatca_nodejs"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  springboot:
+    <<: *signer
+    build: ./springboot
+    image: zatca-signer-springboot:1.0.0
+    environment:
+      PORT: "8080"
+      ZATCA_DB_URL: jdbc:postgresql://postgres:5432/zatca_springboot
+      ZATCA_DB_USER: zatca
+      ZATCA_DB_PASSWORD: zatca
+      ZATCA_DEVICE_IDS: egs-1,egs-2,egs-3,egs-4,egs-5,egs-6,egs-7,egs-8
+    ports:
+      - "18081:8080"
+
+  go:
+    <<: *signer
+    build: ./go
+    image: zatca-signer-go:1.0.0
+    environment:
+      PORT: "8080"
+      ZATCA_PG_URL: postgres://zatca:zatca@postgres:5432/zatca_go
+      ZATCA_DEVICE_IDS: egs-1,egs-2,egs-3,egs-4,egs-5,egs-6,egs-7,egs-8
+    ports:
+      - "18082:8080"
+
+  nodejs:
+    <<: *signer
+    build: ./nodejs
+    image: zatca-signer-nodejs:1.0.0
+    environment:
+      PORT: "8080"
+      ZATCA_PG_URL: postgres://zatca:zatca@postgres:5432/zatca_nodejs
+      ZATCA_DEVICE_IDS: egs-1,egs-2,egs-3,egs-4,egs-5,egs-6,egs-7,egs-8
+      ZATCA_WORKERS: "2"
+      ZATCA_DB_POOL: "10"
+    ports:
+      - "18083:8080"
+
+volumes:
+  pgdata:
