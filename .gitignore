@@ -10,3 +10,7 @@ __pycache__/
 
 # real receipts contain patient personal data: never commit
 sample/
+
+# official ZATCA SDK (download it yourself; see spec/ZATCA-SDK.md)
+zatca-envoice-sdk-*/
+zatca-einvoicing-sdk-*/
