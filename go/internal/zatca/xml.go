@@ -101,6 +101,7 @@ func partB(c *Calculated) string {
 		close("cac:PartyIdentification").
 		open("cac:PostalAddress").
 		leaf("cbc:StreetName", s.Address.Street).leaf("cbc:BuildingNumber", s.Address.BuildingNumber).
+		leaf("cbc:PlotIdentification", s.Address.AdditionalNumber).
 		leaf("cbc:CitySubdivisionName", s.Address.District).leaf("cbc:CityName", s.Address.City).
 		leaf("cbc:PostalZone", s.Address.PostalZone).
 		open("cac:Country").leaf("cbc:IdentificationCode", "SA").close("cac:Country").

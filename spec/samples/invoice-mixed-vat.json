@@ -9,7 +9,7 @@
     "name": "Dev Trading <Co> & Sons \"KSA\"",
     "vatNumber": "399999999900003",
     "identification": { "scheme": "CRN", "value": "1010010000" },
-    "address": { "street": "Prince Sultan St\r\nGate 3", "buildingNumber": "4321", "district": "Al Rawdah", "city": "Jeddah", "postalZone": "23431" }
+    "address": { "street": "Prince Sultan St\r\nGate 3", "buildingNumber": "4321", "additionalNumber": "8765", "district": "Al Rawdah", "city": "Jeddah", "postalZone": "23431" }
   },
   "buyer": { "name": "Ahmed & Co", "vatNumber": "300000000000003" },
   "lines": [

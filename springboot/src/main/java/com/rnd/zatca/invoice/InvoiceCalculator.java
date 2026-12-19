@@ -204,6 +204,10 @@ public final class InvoiceCalculator {
                 && !BUILDING.matcher(a.buildingNumber()).matches()) {
             errors.add(new FieldError("seller.address.buildingNumber", "must be 4 digits"));
         }
+        if (required(errors, "seller.address.additionalNumber", a.additionalNumber())
+                && !BUILDING.matcher(a.additionalNumber()).matches()) {
+            errors.add(new FieldError("seller.address.additionalNumber", "must be 4 digits"));
+        }
         if (required(errors, "seller.address.postalZone", a.postalZone()) && !POSTAL.matcher(a.postalZone()).matches()) {
             errors.add(new FieldError("seller.address.postalZone", "must be 5 digits"));
         }

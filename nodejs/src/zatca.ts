@@ -22,7 +22,7 @@ export class HttpError extends Error {
 // ---------- request shape (strict types: amounts must be JSON strings) ----------
 
 type Shape = 'string' | { [k: string]: Shape } | Shape[];
-const ADDRESS: Shape = { street: 'string', buildingNumber: 'string', district: 'string', city: 'string', postalZone: 'string' };
+const ADDRESS: Shape = { street: 'string', buildingNumber: 'string', additionalNumber: 'string', district: 'string', city: 'string', postalZone: 'string' };
 const REQUEST: Shape = {
   deviceId: 'string', uuid: 'string', invoiceNumber: 'string', documentType: 'string', issueDate: 'string',
   issueTime: 'string', currency: 'string', paymentMeansCode: 'string', billingReference: { invoiceNumber: 'string' },
@@ -158,6 +158,7 @@ export function calculate(r: any): Calculated {
     else {
       for (const f of ['street', 'district', 'city']) { required(`seller.address.${f}`, a[f]); xmlSafe(`seller.address.${f}`, a[f]); }
       if (required('seller.address.buildingNumber', a.buildingNumber) && !RE.building.test(a.buildingNumber)) add('seller.address.buildingNumber', 'must be 4 digits');
+      if (required('seller.address.additionalNumber', a.additionalNumber) && !RE.building.test(a.additionalNumber)) add('seller.address.additionalNumber', 'must be 4 digits');
       if (required('seller.address.postalZone', a.postalZone) && !RE.postal.test(a.postalZone)) add('seller.address.postalZone', 'must be 5 digits');
     }
   }
@@ -309,6 +310,7 @@ function partB(c: Calculated): string {
   x.open('cac:AccountingSupplierParty').open('cac:Party')
     .open('cac:PartyIdentification').leaf('cbc:ID', s.identification.value, 'schemeID', s.identification.scheme).close('cac:PartyIdentification')
     .open('cac:PostalAddress').leaf('cbc:StreetName', s.address.street).leaf('cbc:BuildingNumber', s.address.buildingNumber)
+    .leaf('cbc:PlotIdentification', s.address.additionalNumber)
     .leaf('cbc:CitySubdivisionName', s.address.district).leaf('cbc:CityName', s.address.city).leaf('cbc:PostalZone', s.address.postalZone)
     .open('cac:Country').leaf('cbc:IdentificationCode', 'SA').close('cac:Country').close('cac:PostalAddress')
     .open('cac:PartyTaxScheme').leaf('cbc:CompanyID', s.vatNumber).open('cac:TaxScheme').leaf('cbc:ID', 'VAT').close('cac:TaxScheme').close('cac:PartyTaxScheme')

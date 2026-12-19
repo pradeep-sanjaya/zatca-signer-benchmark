@@ -40,9 +40,11 @@ type Identification struct {
 type Address struct {
 	Street         string `json:"street"`
 	BuildingNumber string `json:"buildingNumber"`
-	District       string `json:"district"`
-	City           string `json:"city"`
-	PostalZone     string `json:"postalZone"`
+	// AdditionalNumber is the 4-digit additional number of the Saudi national address (KSA-23, BR-KSA-09/64).
+	AdditionalNumber string `json:"additionalNumber"`
+	District         string `json:"district"`
+	City             string `json:"city"`
+	PostalZone       string `json:"postalZone"`
 }
 
 type Buyer struct {

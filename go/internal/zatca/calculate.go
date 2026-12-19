@@ -257,6 +257,9 @@ func validateSeller(e *errs, s *Seller) {
 	if e.required("seller.address.buildingNumber", a.BuildingNumber) && !reBuilding.MatchString(a.BuildingNumber) {
 		e.add("seller.address.buildingNumber", "must be 4 digits")
 	}
+	if e.required("seller.address.additionalNumber", a.AdditionalNumber) && !reBuilding.MatchString(a.AdditionalNumber) {
+		e.add("seller.address.additionalNumber", "must be 4 digits")
+	}
 	if e.required("seller.address.postalZone", a.PostalZone) && !rePostal.MatchString(a.PostalZone) {
 		e.add("seller.address.postalZone", "must be 5 digits")
 	}

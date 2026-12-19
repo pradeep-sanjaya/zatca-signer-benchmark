@@ -25,7 +25,7 @@ public record SignRequest(
 
     public record Identification(String scheme, String value) {}
 
-    public record Address(String street, String buildingNumber, String district, String city, String postalZone) {}
+    public record Address(String street, String buildingNumber, String additionalNumber, String district, String city, String postalZone) {}
 
     public record Buyer(String name, String vatNumber) {}
 

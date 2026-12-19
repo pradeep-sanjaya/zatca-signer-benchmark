@@ -83,6 +83,7 @@ public final class InvoiceXmlWriter {
                 .open("cac:PostalAddress")
                 .leaf("cbc:StreetName", s.address().street())
                 .leaf("cbc:BuildingNumber", s.address().buildingNumber())
+                .leaf("cbc:PlotIdentification", s.address().additionalNumber())
                 .leaf("cbc:CitySubdivisionName", s.address().district())
                 .leaf("cbc:CityName", s.address().city())
                 .leaf("cbc:PostalZone", s.address().postalZone())

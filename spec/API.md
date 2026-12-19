@@ -34,7 +34,7 @@ All monetary values and quantities are **JSON strings** (no binary floating poin
     "name": "شركة المثال للتجارة",
     "vatNumber": "399999999900003",
     "identification": { "scheme": "CRN", "value": "1010010000" },
-    "address": { "street": "King Fahd Road", "buildingNumber": "1234",
+    "address": { "street": "King Fahd Road", "buildingNumber": "1234", "additionalNumber": "5678",
                  "district": "Al Olaya", "city": "Riyadh", "postalZone": "12345" }
   },
   "buyer": { "name": "Walk-in Customer" },
@@ -64,6 +64,7 @@ All monetary values and quantities are **JSON strings** (no binary floating poin
 | `seller.identification.value` | required, `^[0-9A-Za-z]{1,40}$` |
 | `seller.address.street/district/city` | required, non-blank |
 | `seller.address.buildingNumber` | required, `^[0-9]{4}$` |
+| `seller.address.additionalNumber` | required, `^[0-9]{4}$`: the national address "additional number" (KSA-23; BR-KSA-09, BR-KSA-64) |
 | `seller.address.postalZone` | required, `^[0-9]{5}$` |
 | `buyer` | optional; `buyer.name` required if `buyer` present; `buyer.vatNumber` optional, `^3[0-9]{13}3$` |
 | `lines` | 1–1000 entries |
@@ -187,7 +188,7 @@ QR ADR: `cac:AdditionalDocumentReference` (`cbc:ID`=QR, attachment as PIH).
 `cbc:SignatureMethod`=`urn:oasis:names:specification:ubl:dsig:enveloped:xades`.
 
 Part B (in order): `cac:AccountingSupplierParty` (PartyIdentification `cbc:ID schemeID`,
-PostalAddress StreetName/BuildingNumber/CitySubdivisionName/CityName/PostalZone/Country `SA`,
+PostalAddress StreetName/BuildingNumber/PlotIdentification (additional number)/CitySubdivisionName/CityName/PostalZone/Country `SA`,
 PartyTaxScheme CompanyID + TaxScheme `VAT`, PartyLegalEntity RegistrationName),
 `cac:AccountingCustomerParty` (empty if no buyer; else `cac:Party` with optional PartyTaxScheme and
 PartyLegalEntity), `cac:PaymentMeans` (`PaymentMeansCode`, `InstructionNote`=noteReason for notes),
